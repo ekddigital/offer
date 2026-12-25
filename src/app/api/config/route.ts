@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
+import { requireStaff } from "@/lib/auth/guard";
 
 const configUpdateSchema = z.object({
   key: z.string().min(1),
@@ -14,6 +15,9 @@ const configBatchSchema = z.array(configUpdateSchema);
 // GET /api/config - Get all site configs
 // ============================================================================
 export async function GET() {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const configs = await db.siteConfig.findMany({
       orderBy: { key: "asc" },
@@ -32,6 +36,9 @@ export async function GET() {
 // POST /api/config - Update configs (batch upsert)
 // ============================================================================
 export async function POST(req: NextRequest) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const items = configBatchSchema.parse(body);

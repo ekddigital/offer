@@ -5,6 +5,7 @@ import {
   productQuerySchema,
   type ProductQuery,
 } from "@/lib/validation/products";
+import { isStaff, requireStaff } from "@/lib/auth/guard";
 
 // ============================================================================
 // GET /api/products - List products with pagination & filters
@@ -28,7 +29,10 @@ export async function GET(req: NextRequest) {
 
     const where: Prisma.ProductWhereInput = {};
 
-    if (query.status) where.status = query.status;
+    // The public sees published products only, without supplier details.
+    const staff = await isStaff();
+    if (!staff) where.status = "ACTIVE";
+    else if (query.status) where.status = query.status;
     if (query.featured !== undefined) where.featured = query.featured;
     if (query.categoryId) where.categoryId = query.categoryId;
     if (query.q) {
@@ -46,7 +50,7 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: "desc" },
         include: {
           category: { select: { id: true, name: true, slug: true } },
-          supplier: { select: { id: true, name: true } },
+          supplier: staff ? { select: { id: true, name: true } } : false,
           assets: {
             take: 1,
             orderBy: { sortOrder: "asc" },
@@ -79,6 +83,9 @@ export async function GET(req: NextRequest) {
 // POST /api/products - Create a product
 // ============================================================================
 export async function POST(req: NextRequest) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const data = productCreateSchema.parse(body);

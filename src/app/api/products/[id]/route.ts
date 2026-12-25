@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, Prisma } from "@/lib/db";
 import { productUpdateSchema } from "@/lib/validation/products";
+import { isStaff, requireStaff } from "@/lib/auth/guard";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -11,12 +12,14 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
   try {
     const { id } = await params;
 
+    // The public sees published products only, without supplier or stock data.
+    const staff = await isStaff();
     const product = await db.product.findUnique({
-      where: { id },
+      where: staff ? { id } : { id, status: "ACTIVE" },
       include: {
         category: true,
-        supplier: true,
-        inventory: true,
+        supplier: staff,
+        inventory: staff,
         assets: {
           orderBy: { sortOrder: "asc" },
           include: { asset: true },
@@ -42,6 +45,9 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 // PATCH /api/products/[id] - Update product
 // ============================================================================
 export async function PATCH(req: NextRequest, { params }: Ctx) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await req.json();
@@ -98,6 +104,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 // DELETE /api/products/[id] - Delete product
 // ============================================================================
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
 

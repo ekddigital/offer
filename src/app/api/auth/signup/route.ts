@@ -166,7 +166,6 @@ export async function POST(request: Request) {
         console.log(
           "🧪 SANDBOX MODE: Email stored in sandbox, not delivered to real inbox",
         );
-        console.log("🧪 To view sandbox emails, visit: /api/debug/sandbox");
       }
     } catch (emailError) {
       console.error("❌ Failed to send verification email:", emailError);

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { isStaffRole } from "@/lib/auth/guard";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { UserMenu } from "@/components/ui/user-menu";
@@ -21,6 +23,8 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const session = await auth();
+  if (!session?.user) redirect("/auth/signin");
+  if (!isStaffRole(session.user.role)) redirect("/");
   const isAdminOrAbove =
     session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "ADMIN";
 

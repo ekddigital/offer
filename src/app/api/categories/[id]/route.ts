@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, Prisma } from "@/lib/db";
 import { categoryUpdateSchema } from "@/lib/validation/categories";
+import { requireStaff } from "@/lib/auth/guard";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -33,6 +34,9 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 // PATCH /api/categories/[id]
 // ============================================================================
 export async function PATCH(req: NextRequest, { params }: Ctx) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await req.json();
@@ -54,6 +58,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 // DELETE /api/categories/[id]
 // ============================================================================
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     await db.category.delete({ where: { id } });

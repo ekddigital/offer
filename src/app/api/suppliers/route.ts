@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { supplierCreateSchema } from "@/lib/validation/suppliers";
+import { requireStaff } from "@/lib/auth/guard";
 
 // ============================================================================
 // GET /api/suppliers - List all suppliers
 // ============================================================================
 export async function GET(req: NextRequest) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const activeOnly = req.nextUrl.searchParams.get("active") === "true";
 
@@ -28,6 +32,9 @@ export async function GET(req: NextRequest) {
 // POST /api/suppliers - Create a supplier
 // ============================================================================
 export async function POST(req: NextRequest) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const data = supplierCreateSchema.parse(body);

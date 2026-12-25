@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { categoryCreateSchema } from "@/lib/validation/categories";
+import { requireStaff } from "@/lib/auth/guard";
 
 // ============================================================================
 // GET /api/categories - List all categories (tree structure)
@@ -27,6 +28,9 @@ export async function GET() {
 // POST /api/categories - Create a category
 // ============================================================================
 export async function POST(req: NextRequest) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const data = categoryCreateSchema.parse(body);

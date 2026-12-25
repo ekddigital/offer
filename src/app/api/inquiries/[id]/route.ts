@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, Prisma } from "@/lib/db";
 import { inquiryUpdateSchema } from "@/lib/validation/inquiries";
+import { requireStaff } from "@/lib/auth/guard";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -8,6 +9,9 @@ type Ctx = { params: Promise<{ id: string }> };
 // GET /api/inquiries/[id]
 // ============================================================================
 export async function GET(_req: NextRequest, { params }: Ctx) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const inquiry = await db.inquiry.findUnique({
@@ -32,6 +36,9 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 // PATCH /api/inquiries/[id] - Update status
 // ============================================================================
 export async function PATCH(req: NextRequest, { params }: Ctx) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await req.json();
@@ -53,6 +60,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 // DELETE /api/inquiries/[id]
 // ============================================================================
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     await db.inquiry.delete({ where: { id } });

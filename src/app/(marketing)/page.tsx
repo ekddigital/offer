@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { isStaffRole } from "@/lib/auth/guard";
 import HeroSection from "@/components/marketing/hero";
 import OfferCategories from "@/components/marketing/offer-categories";
 import ProductMarquee from "@/components/marketing/product-marquee";
@@ -11,8 +12,9 @@ import WhatsAppBtn from "@/components/marketing/whatsapp-btn";
 export default async function MarketingHome() {
   const session = await auth();
 
-  // Redirect logged-in users to dashboard
-  if (session?.user) {
+  // Redirect staff to the dashboard. Other accounts stay here (the dashboard
+  // sends them back, so redirecting them too would loop).
+  if (isStaffRole(session?.user?.role)) {
     redirect("/dashboard");
   }
 

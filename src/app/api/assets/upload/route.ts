@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { db } from "@/lib/db";
+import { requireStaff } from "@/lib/auth/guard";
 
 const ASSETS_BASE_URL = env.ASSETS_BASE_URL;
 const ASSETS_API_KEY = env.ASSETS_API_KEY;
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     // Check if Assets API is configured
     if (!ASSETS_API_KEY || ASSETS_API_KEY === "") {

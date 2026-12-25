@@ -5,11 +5,15 @@ import {
   inquiryQuerySchema,
   type InquiryQuery,
 } from "@/lib/validation/inquiries";
+import { requireStaff } from "@/lib/auth/guard";
 
 // ============================================================================
 // GET /api/inquiries - List inquiries with pagination
 // ============================================================================
 export async function GET(req: NextRequest) {
+  const denied = await requireStaff();
+  if (denied) return denied;
+
   try {
     const params = Object.fromEntries(req.nextUrl.searchParams);
     const result = inquiryQuerySchema.safeParse(params);

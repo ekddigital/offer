@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 
 // Protected admin routes
 const adminRoutes = [
+  "/dashboard",
+  "/users",
   "/products",
   "/categories",
   "/suppliers",
